@@ -10,7 +10,7 @@ directly, and saving in your own name.
 - **The 529, opened up:** what it pays for, what it doesn't, and each state's deduction.
 - **Leftover money:** where it can go, including a move to the student's Roth IRA.
 - **A head start:** common worries, what counts as work, and the age a UTMA is handed over in each state.
-- **Your family's mix:** a plan by child and account, checked against the year's limits.
+- **Your family's mix:** what goes in for each child, the tax on the same savings held four ways, and who decides at 18.
 
 Balances grow at a steady example rate. It isn't a forecast.
 

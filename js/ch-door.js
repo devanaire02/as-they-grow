@@ -1,11 +1,11 @@
-/* The 529, opened up. A door numbered 529 swings open, and what the plan pays for is written inside, youngest at the
-   floor. Then the state's own deduction, and five years of gifts at once. */
+/* The 529, opened up. A door numbered 529 swings open on a set of shelves, and everything the plan pays for stands on them,
+   youngest at the floor. The shelf being talked about opens up. Then the state's own deduction, and five years of gifts at once. */
 const COVERS = [
-  ['after', 'After school', 'Any age', ['Student loans, up to {loan} in a lifetime', 'The same again for each brother or sister', 'A Roth IRA, up to {roth}', 'An ABLE account', 'A new student in the family']],
-  ['trade', 'Trades and careers', 'Licenses and credentials', ['Registered apprenticeships: fees, books, tools', 'Recognized credential programs', 'License and certification exams', 'Classes required to keep a license']],
-  ['college', 'College and beyond', 'Trade school to grad school', ['Tuition and fees', 'Books, supplies, equipment', 'Computer, software, internet', 'Room and board, at least half-time', 'Special needs services']],
-  ['k12', 'Kindergarten to 12th', '{k12} a year per child', ['Tuition, public or private', 'Curriculum and books', 'Online lessons', 'Tutoring by a qualified tutor', 'AP, SAT, ACT and other tests', 'College classes in high school', 'Therapy for a disability']]];
-const NOTS = ['Sports and club fees', 'Uniforms', 'Bus fare and travel', 'Before- and after-school care', 'A laptop before college', 'Health insurance and dues'];
+  ['after', 4, 'After school', 'Any age', [['bill', 'Student loans', 'up to {loan} in a lifetime'], ['sibs', 'A sibling’s loans', '{loan} for each'], ['sprout', 'Their Roth IRA', 'up to {roth}'], ['jar', 'An ABLE account', 'for a disability'], ['pack', 'A new student', 'in the family']]],
+  ['trade', 3, 'Trades and careers', 'Licenses and credentials', [['tools', 'Apprenticeships', 'registered: fees, books, tools'], ['diploma', 'Credential programs', 'on a recognized list'], ['exam', 'Exams', 'for a license or certification'], ['license', 'Keeping a license', 'the classes it requires']]],
+  ['college', 2, 'College and beyond', 'Trade school to grad school', [['cap', 'Tuition and fees'], ['stack', 'Books and supplies', 'and equipment'], ['wifi', 'Computer', 'software and internet'], ['bed', 'Room and board', 'at least half-time'], ['chair', 'Special needs services']]],
+  ['k12', 1, 'Kindergarten to 12th', '{k12} a year per child', [['school', 'Tuition', 'public or private'], ['books', 'Curriculum', 'and books'], ['lesson', 'Online lessons'], ['board', 'Tutoring', 'by a qualified tutor'], ['test', 'AP, SAT, ACT', 'and other tests'], ['college', 'College classes', 'in high school'], ['care', 'Therapy', 'for a disability']]]];
+const NOTS = [['ball', 'Sports and club fees'], ['shirt', 'Uniforms'], ['bus', 'Bus fare and travel'], ['clock', 'Before- and after-school care'], ['laptop', 'A laptop before college'], ['shield', 'Health insurance and dues']];
 const fill = t => t.replace('{loan}', usd(F().kids.loanLife)).replace('{roth}', usd(F().kids.rothLife)).replace('{k12}', usd(F().kids.k12));
 const stName = () => STATES[S.st].n, stSeg = (k, o) => `<div class="pseg" role="group">${o.map(([v, n]) => `<button type="button" data-set="${k}:${v}" aria-pressed="${S[k] === v}">${n}</button>`).join('')}</div>`;
 const stPick = () => `<label>Your state<select data-pick="st">${stateOptions()}</select></label>`;
@@ -46,7 +46,7 @@ chapter({ id: 'door', name: 'The 529, opened up', steps: ['The myth', 'K–12', 
   paint(i, q) {
     const pic = $('.pic'), f = F();
     if (i < 6) {
-      if (this.kind !== 'door') { this.kind = 'door'; pic.innerHTML = `<div class="room"><div class="frame"><div class="inside">${COVERS.map(([k, n, sub, l]) => `<div class="band" data-k="${k}"><h2>${n}<small>${fill(sub)}</small></h2><ul>${l.map(x => `<li>${fill(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="nots" hidden><ul>${NOTS.map(n => `<li>${n}</li>`).join('')}</ul><p>Some of these are covered by a Coverdell account instead, and room and board counts only after high school.</p></div><div class="jamb l"></div><div class="jamb r"></div><div class="jamb t"></div><div class="leaf"><span class="no">529</span><span class="knob"></span></div></div><div class="floor"></div></div>`; }
+      if (this.kind !== 'door') { this.kind = 'door'; pic.innerHTML = `<div class="room"><div class="frame"><div class="inside">${COVERS.map(([k, at, n, sub, l]) => `<div class="band" data-k="${k}" style="--n:${l.length};--c:${Math.ceil(l.length / 2) * 2}"><h2><button type="button" data-i="${at}">${n}</button><small>${fill(sub)}</small></h2><ul>${l.map(([t, x, y = ''], j) => thing(t, x, fill(y), l.length % 2 && j === (l.length + 1) / 2)).join('')}</ul></div>`).join('')}</div><div class="nots" hidden><ul>${NOTS.map(([t, x]) => thing(t, x)).join('')}</ul><p>A Coverdell account can pay for some of these. Room and board counts only after high school.</p></div><div class="jamb l"></div><div class="jamb r"></div><div class="jamb t"></div><div class="leaf"><span class="no">529</span><span class="knob"></span></div></div><div class="floor"></div></div>`; }
       const order = { 1: 'k12', 2: 'college', 3: 'trade', 4: 'after' }, seen = ['k12', 'college', 'trade', 'after'].slice(0, Math.min(i, 4));
       $$('.band').forEach(b => { b.classList.toggle('now', order[i] === b.dataset.k); b.classList.toggle('wait', !seen.includes(b.dataset.k)); b.classList.toggle('past', seen.includes(b.dataset.k) && order[i] !== b.dataset.k); });
       $('.nots').hidden = i !== 5; $('.inside').classList.toggle('off', i === 5); $('.leaf').classList.toggle('ajar', i > 0); return;
@@ -75,6 +75,6 @@ chapter({ id: 'door', name: 'The 529, opened up', steps: ['The myth', 'K–12', 
   },
   async go(i, from) {
     if (from !== i) headline(...this.text(i)); else { const t = this.text(i); $('.stmt').innerHTML = t[1]; $('.lede').innerHTML = t[2]; } this.panel(i);
-    if (i < 6) { this.paint(i, 1); return wait(from === i ? 0 : from < 1 && i > 0 || i === 0 && from > 0 ? 1550 : 650); }
+    if (i < 6) { const swing = from < 1 && i > 0 || i === 0 && from > 0; this.paint(i, 1); if (from !== i) $('.inside').style.setProperty('--w', swing ? '.6s' : '.15s'); return wait(from === i ? 0 : swing ? 1750 : 1300); }
     if (from === i) return this.paint(i, 1); await tween(1100, q => this.paint(i, q));
   } });

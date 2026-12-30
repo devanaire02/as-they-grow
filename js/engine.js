@@ -59,4 +59,21 @@ function stateBenefit(s, { joint, amounts }) {
   if (d.kind === 'deduction') o.counted = d.unlimited ? total : one ? Math.min(cap, total) : amounts.reduce((a, v) => a + Math.min(cap, v), 0);
   return o;
 }
-if (typeof module !== 'undefined') module.exports = { PARENTS, DIV, grow, kiddie, ownRates, harvest, rothMoves, worthAt, stateBenefit };
+/* The same savings held four ways, to each child's 18th birthday. fam: [{ years, amt: { c529, trump, utma, roth } }], a month.
+   Every way has the same deposits and the same growth, so only the tax differs. Federal tax; dividends are taxed each year and
+   everything else when it's sold at 18. later: Trump account growth, which is taxed as income after 18. */
+const NIIT = .038;  // the net investment income tax, IRC §1411. Its rate and income line are set in law
+function utmaTax(f, { monthly, years, g, parent }) {
+  const { bal, put } = grow({ monthly, g, b: years, to: years }); let paid = 0, tax = 0;
+  for (let y = 1; y <= years; y++) { const d = Math.min((bal[y - 1] + bal[y]) / 2 * DIV, bal[y] - put[y] - paid); paid += d; tax += kiddie(f, 'gain', y === years ? d + bal[y] - put[y] - paid : d, parent).tax; }
+  return tax;
+}
+function fourWays(f, { fam, g, parent }) {
+  const o = { put: 0, growth: 0, own: 0, utma: 0, mix: 0, c529: 0, later: 0 };
+  fam.forEach(({ years, amt }) => {
+    const all = Object.values(amt).reduce((a, b) => a + b, 0), gain = m => { const r = grow({ monthly: m, g, b: years, to: years }); return r.bal[years] - r.put[years]; };
+    o.put += all * 12 * years; o.growth += gain(all); o.own += gain(all) * (parent.cg + NIIT); o.utma += utmaTax(f, { monthly: all, years, g, parent }); o.mix += utmaTax(f, { monthly: amt.utma, years, g, parent }); o.later += gain(amt.trump);
+  });
+  return o;
+}
+if (typeof module !== 'undefined') module.exports = { PARENTS, DIV, NIIT, utmaTax, fourWays, grow, kiddie, ownRates, harvest, rothMoves, worthAt, stateBenefit };
